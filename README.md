@@ -1,29 +1,48 @@
 # Rad Rider 2
 
-Pseudo-3D motorcycle dodger. This is the starter: the new renderer, sprite pipeline and PWA shell. Gameplay is not ported yet.
+Pseudo-3D motorcycle dodger. The simulation is ported from the original with its logic unchanged; the renderer, sprites and lighting are new.
 
 ## Run it
-- **GitHub Pages:** push these files to a repo, then Settings > Pages > deploy from the main branch (root). Open the URL it gives you.
+- **GitHub Pages:** push these files to a repo, then Settings > Pages > deploy from the main branch (root).
 - **Locally:** modules won't load from `file://`, so serve the folder: `python3 -m http.server`, then open http://localhost:8000.
 
 There is no build step. The browser loads the files in `js/` directly.
+
+## Pages
+- `index.html`: the game.
+- `lab.html`: the sprite lab. Use "Load sprites" there to test an edited `sport-sprite.png` or `chopper-sprite.png` without touching code.
+
+## Controls
+- **Touch:** left half of the screen steers left, right half steers right, both halves together brake.
+- **Keyboard:** arrow keys or WASD. Down/S brakes. Enter or Space starts.
+
+## URL options (for testing)
+- `?bike=chopper`: choose the bike (once `sprites/chopper-sprite.png` exists)
+- `?time=day|night|cycle`: force day or night; `cycle` is the default (about 70s of day, then dusk, night, dawn)
+- `?dither=4`: color-depth + dither pass, in bits per channel (slower on phones)
 
 ## Add before deploying
 `app-icons/app-icon-192.png` and `app-icons/app-icon-512.png`. The app runs without them, but the install icon will be missing.
 
 ## Layout
-- `js/scene.js`: the frame renderer (backdrop, depth-sorted objects, fog, night, headlight beams, bloom)
+- `js/sim.js`: simulation (speed, steering, traffic, collisions, difficulty, day/night clock), ported from the original
+- `js/track.js`: seeded track and curves, ported unchanged
+- `js/game.js`: the game renderer (road scanlines, sprites, fog, night, headlight beams, light bloom, HUD)
+- `js/input.js`, `js/game-main.js`: input and the fixed-step loop
 - `js/sprites.js`: PNG sprite loading (magenta key, opaque fill, red-pixel light detection)
 - `js/procedural.js`: code-drawn cars, truck and pine. Temporary; replace with PNGs later
-- `js/dither.js`, `js/gfx.js`, `js/main.js`
-- `sprites/sprites.json`: the list of vehicle sprites and their scale (`k`)
+- `js/scene.js`, `js/lab.js`: the sprite lab
+- `sprites/sprites.json`: the vehicle sprite list and their scale (`k`)
 - `docs/sprite-guide.png`: overlay for the 400x400 canvas
 
 ## Sprite rules
 - One PNG per vehicle on a fixed 400x400 canvas, background transparent or flat magenta (#FF00FF).
 - The tire contact point sits at (200, 388). Keep the subject inside the box.
-- Any strongly red pixels become lights (dim when off, normal tail light, brighter when braking), so keep red out of the artwork elsewhere.
-- Name files `<id>-sprite.png` and list them in `sprites/sprites.json`. Use "Load sprites" on the page to test an edit without touching the code.
+- Strongly red pixels become lights (dim when off, normal tail light, brighter when braking), so keep red out of the artwork elsewhere.
+- Name files `<id>-sprite.png` and list them in `sprites/sprites.json`.
+
+## Not ported yet
+Menus and settings, tour/routes mode, city zones, the on-screen NES pad, gamepad, color schemes, the other vehicles, and the original's pixel-art HUD. High scores are saved under `rr2-` keys so they don't touch the original game's.
 
 ## Deploying changes
 The service worker caches the app. Bump `CACHE` in `sw.js` on each deploy so installed copies pick up the new files.

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rad Rider 2</title>
+<meta name="theme-color" content="#15181a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="app-icons/app-icon-192.png">
+<link rel="apple-touch-icon" href="app-icons/app-icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Rad Rider 2</h1>
+<p>Starter scene: sprites, lights, fog, night and dither. Gameplay comes next.</p>
+<canvas id="c" aria-label="Game scene"></canvas>
+<div class="ctl">
+<label>Bike <select id="veh"></select></label>
+<label>Lean <input id="lean" type="range" min="-30" max="30" value="12"></label>
+<label>Fog <input id="fog" type="range" min="0" max="1" step=".05" value=".55"></label>
+<div class="row">
+<label>Brake <input id="brake" type="checkbox"></label>
+<label>Night <input id="night" type="checkbox"></label>
+</div>
+<label>Dither <input id="dith" type="checkbox"></label>
+<label>Color depth, bits per channel <input id="bits" type="range" min="3" max="6" value="4"></label>
+<label>Load sprites <input id="files" type="file" accept="image/png,image/webp" multiple></label>
+<p id="st" style="margin:0;font-size:13px"></p>
+</div>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

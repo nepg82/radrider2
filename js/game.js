@@ -155,7 +155,8 @@ function render(s,bikeFor){
  if(state==='title'||state==='over'){g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,70,W,80);g.font='bold 15px "Courier New",monospace';
   T(state==='title'?'RAD RIDER 2':'GAME OVER',W/2,82,'#fff','center');g.font='bold 9px "Courier New",monospace';
   T(state==='over'?'SC '+sc+'   BEST '+Math.max(s.best,sc):'BEST '+s.best,W/2,108,'#e9e7dc','center');
-  if(state==='title'||s.overT>1)T('TAP TO '+(state==='title'?'START':'RESTART'),W/2,126,'#e2b93a','center');g.textAlign='left'}
+  if(state==='title'||s.overT>1)T('TAP TO '+(state==='title'?'START':'RESTART'),W/2,126,'#e2b93a','center');
+  g.font='bold 6px "Courier New",monospace';T('BUILD '+self.BUILD,W-5,H-10,'#0F0','right');g.textAlign='left'}
  g.setTransform(1,0,0,1,0,0);
  if(opt.dither)dither(g,cv,2,opt.dither)}
 return{render}}

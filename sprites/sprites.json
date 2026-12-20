@@ -1,7 +1,9 @@
 {
   "vehicles": {
     "sport":   { "file": "sprites/sport-sprite.png",   "k": 0.23 },
-    "chopper": { "file": "sprites/chopper-sprite.png", "k": 0.23 }
+    "chopper": { "file": "sprites/chopper-sprite.png", "k": 0.23 },
+    "chopper2": { "file": "sprites/chopper2-sprite.png", "k": 0.23 },
+    "chopper3": { "file": "sprites/chopper3-sprite.png", "k": 0.23 }
   },
   "traffic": {
     "cars":   [],

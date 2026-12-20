@@ -21,6 +21,12 @@ There is no build step. The browser loads the files in `js/` directly.
 - `?time=day|night|cycle`: force day or night; `cycle` is the default (about 70s of day, then dusk, night, dawn)
 - `?dither=4`: color-depth + dither pass, in bits per channel (slower on phones)
 
+## Tuning the headlights
+`BEAM` at the top of `js/game.js` controls translucency, fade, base roundness and edge softness. A vehicle's beam size and strength (`hw`, `len`, `zf`, `a`) are set where it is built: bikes in `js/sprites.js`, cars and truck in `js/procedural.js`.
+
+## Tuning the environment
+The environment block in `js/game.js` (palettes `GRN`, `DIRT`, `ASPH` and friends, the meadow patch edges `US`, stripe length `BZ`, draw distance `FARZ`, and `CLOUDS`) controls the ground, road and sky colors. Trees are drawn in `js/procedural.js` (`pine`, `oak`, `bush`). Sun, moon and dusk glow are in `drawSky`. `FOG_AMOUNT` at the top of `js/game.js` is the one fog dial (1 = thick, 0 = none).
+
 ## Add before deploying
 `app-icons/app-icon-192.png` and `app-icons/app-icon-512.png`. The app runs without them, but the install icon will be missing.
 

@@ -6,6 +6,13 @@ import {dither} from './dither.js';
 import {curveAt} from './track.js';
 import {W,H,HZ,Z0,RH,PY,PP,PZ} from './sim.js';
 export const SCALE=4;
+// Headlight beam look. Per-vehicle size and strength live in sprites.js (bikes) and procedural.js (cars): hl={hw,len,zf,a}.
+export const BEAM={
+  alpha:.75,   // overall strength; 1 = old look, lower = more translucent
+  fade:1.8,    // fade-out curve along the beam: 1 = straight line, higher = longer, softer tail
+  round:.5,    // roundness of the base at the vehicle end: 0 = flat, higher = rounder
+  layers:3     // soft side edges: 1 = hard edge, 3-4 = gradual
+};
 const FOG='#cfd8d4',hz=n=>{n=(n+1013)|0;n=Math.imul(n^(n>>>16),2246822507);n=Math.imul(n^(n>>>13),3266489909);return(n^(n>>>16))>>>0};
 
 export function createGame(cv,opt={}){
@@ -31,12 +38,19 @@ function put(s,x,y,sc,fa,rot,br){
  if(s.lights.length)glow(s,sc,br);
  g.restore()}
 // Headlight beam in road space (same method as the original): off = lateral offset in road half-widths, zr = distance ahead.
+// Built from soft layers, a rounded base at the vehicle end and an eased fade, all tuned by BEAM.
 function beam(off,zr,h){const k=H-HZ,z0=zr+h.zf,yN=HZ+Z0/(z0+Z0)*k,yF=HZ+Z0/(z0+h.len+Z0)*k;if(yN-yF<1)return;
- const a=h.a*DK*(1-Math.min(1,zr/450)*.5),n=12,L=[],R=[],Lc=[],Rc=[];
- for(let i=0;i<=n;i++){const t=i/n,yy=yF+(yN-yF)*t,p=(yy-HZ)/k,c=CX[Math.max(HZ+1,Math.min(H-1,Math.round(yy)))]+off*RH*p,hf=h.hw*RH*p*(1+.5*(1-t));
-  L.push([c-hf,yy]);R.push([c+hf,yy]);Lc.push([c-hf*.5,yy]);Rc.push([c+hf*.5,yy])}
- const gr=g.createLinearGradient(0,yN,0,yF);gr.addColorStop(0,'rgba(255,238,185,'+a+')');gr.addColorStop(1,'rgba(255,238,185,0)');
- g.globalCompositeOperation='lighter';poly(g,L.concat(R.reverse()),gr);poly(g,Lc.concat(Rc.reverse()),gr);g.globalCompositeOperation='source-over'}
+ const B=BEAM,a=h.a*B.alpha*DK*(1-Math.min(1,zr/450)*.5),n=12,P=[];
+ for(let i=0;i<=n;i++){const t=i/n,yy=yF+(yN-yF)*t,p=(yy-HZ)/k;   // t: 0 far end, 1 near end
+  P.push([CX[Math.max(HZ+1,Math.min(H-1,Math.round(yy)))]+off*RH*p,yy,h.hw*RH*p*(1+.5*(1-t))])}   // [centre x, y, half-width]
+ const hf0=P[n][2],ry=hf0*B.round,yS=yN+ry,gr=g.createLinearGradient(0,yS,0,yF),span=yS-yF;
+ for(let j=0;j<=14;j++){const y=yS-span*j/14,al=y>yN?.35+.65*(yS-y)/ry:Math.pow(Math.max(0,Math.min(1,(y-yF)/(yN-yF))),B.fade),v=Math.max(0,a*al);gr.addColorStop(j/14,'rgba(255,238,185,'+(Number.isFinite(v)?v:0).toFixed(4)+')')}
+ g.globalCompositeOperation='lighter';g.globalAlpha=2/B.layers;
+ for(let l=0;l<B.layers;l++){const f=1-l/B.layers*.6,pts=P.map(q=>[q[0]-q[2]*f,q[1]]);
+  for(let m=1;m<=8;m++){const th=Math.PI-Math.PI*m/8;pts.push([P[n][0]+hf0*f*Math.cos(th),yN+ry*f*Math.sin(th)])}   // rounded base
+  for(let i=n;i>=0;i--)pts.push([P[i][0]+P[i][2]*f,P[i][1]]);
+  poly(g,pts,gr)}
+ g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 const T=(s,x,y,c,al)=>{g.fillStyle=c;g.textAlign=al||'left';g.fillText(s,x,y)};
 
 // s = snapshot from sim.js; bikeFor(braking,night) returns the player's sprite

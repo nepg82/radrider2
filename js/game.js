@@ -5,22 +5,26 @@ import {car,truck,pine,oak,bush} from './procedural.js';
 import {dither} from './dither.js';
 import {curveAt} from './track.js';
 import {W,H,HZ,Z0,RH,PY,PP,PZ} from './sim.js';
+import {CITY,hz,cityAt,bFl,litAlpha} from './city.js';
 export const SCALE=4;
 // Headlight beam look. Per-vehicle size and strength live in sprites.js (bikes) and procedural.js (cars): hl={hw,len,zf,a}.
 // Fog: 1 = the original look, 0 = none. This scales every fog effect (ground, hills, horizon haze, distant vehicles and trees).
-export const FOG_AMOUNT=.3;
+export const FOG_AMOUNT=.7;
 export const BEAM={
   alpha:.75,   // overall strength; 1 = old look, lower = more translucent
   fade:1.8,    // fade-out curve along the beam: 1 = straight line, higher = longer, softer tail
   round:.5,    // roundness of the base at the vehicle end: 0 = flat, higher = rounder
   layers:3     // soft side edges: 1 = hard edge, 3-4 = gradual
 };
-const FOG='#cfd8d4',hz=n=>{n=(n+1013)|0;n=Math.imul(n^(n>>>16),2246822507);n=Math.imul(n^(n>>>13),3266489909);return(n^(n>>>16))>>>0};
+const FOG='#cfd8d4';
 
 export function createGame(cv,opt={}){
 const g=cv.getContext('2d',{willReadFrequently:!!opt.dither});cv.width=W*SCALE;cv.height=H*SCALE;
 const CX=new Float32Array(H+2),tmp=document.createElement('canvas'),tg=tmp.getContext('2d');
-const TR=[car('#c9473b','#a2322a','#4e1411',false),car('#5389ba','#2f6190','#16314a',false),truck(false)],TREES=[pine(),oak(),bush()];
+const asSet=c=>({off:c,tail:c,brake:c}),TREES=[pine(),oak(),bush()],VAR=new WeakMap();
+let CARS=[asSet(car('#c9473b','#a2322a','#4e1411',false)),asSet(car('#5389ba','#2f6190','#16314a',false))],TRUCKS=[asSet(truck(false))];
+// pools of PNG vehicle sets from sprites.json; an empty pool keeps the code-drawn default. Each car gets a random variant when it first appears.
+const setTraffic=p=>{if(p.cars&&p.cars.length)CARS=p.cars;if(p.trucks&&p.trucks.length)TRUCKS=p.trucks};
 const STARS=Array.from({length:40},(_,i)=>[hz(i*3)%W,hz(i*3+1)%(HZ-10),hz(i*3+2)%628/100]);
 let DK=0;
 
@@ -99,16 +103,39 @@ function drawGround(pos){
  for(let k=Math.floor((pos+FARZ)/BZ);k>=k0;k--){   // far to near; each band overlaps the next by a little so no seams show
   const zn=k*BZ-pos,zf=zn+BZ,sn=v=>Math.round(v*SCALE)/SCALE,yB=sn(Math.min(H,yOf(zn))),yT=sn(Math.max(HZ,yOf(zf))),thick=yB-yT;if(thick<.05)continue;   // band edges snap to whole device pixels, so layers don't blend at the seams
   const b=k&1,zm=(zn+zf)/2,fg=FOG_AMOUNT*Math.min(.88,Math.pow(Math.max(0,zm)/1000,1.15)),h1=hz(k*7+3),yE=yB+.6,gm=b?1.05:.95;
+  if(cityAt(k*BZ+BZ/2)){g.fillStyle=tone([92,94,92],fg);g.fillRect(0,yT,W,yE-yT);g.fillStyle=tone(sc3(SIDEW,.96+((h1>>>9)%8)/100),fg);strip(-1.62,1.62,yT,yE);g.fillStyle=tone(CURB,fg);strip(-1.08,1.08,yT,yE)}
+  else{
   g.fillStyle=tone(sc3(GRN[h1%8],gm),fg);g.fillRect(0,yT,W,yE-yT);
   if(thick>.9)for(const side of[-1,1])for(let i=0;i<US.length-1;i++){const hh=hz(k*131+i*17+(side>0?5:0)),ua=US[i]*(1+((hh>>>8)%100-50)/450),ub=US[i+1]*(1+((hh>>>16)%100-50)/450);
    g.fillStyle=tone(sc3(GRN[hh%8],gm),fg);if(side>0)strip(ua,ub,yT,yE);else strip(-ub,-ua,yT,yE)}
   g.fillStyle=tone(sc3(DIRT,.95+((h1>>>9)%10)/100),fg);strip(-1.32,1.32,yT,yE);
-  g.fillStyle=tone(b?RUMA:RUMB,fg);strip(-1.1,1.1,yT,yE);
+  g.fillStyle=tone(b?RUMA:RUMB,fg);strip(-1.1,1.1,yT,yE)}
   g.fillStyle=tone(sc3(ASPH[b],.97+((h1>>>5)%7)/100),fg);strip(-1,1,yT,yE);
   if(thick>1.5&&zm<420){g.fillStyle=tone(WEAR,fg);for(const c of[-.67,-.33,.33,.67])strip(c-.06,c+.06,yT,yE)}
   const hp=hz(k*3+11);if(hp%9===0&&thick>1){g.fillStyle=tone(PATCH[(hp>>>3)&1],fg);if(hp&1)strip(.04,.96,yT,yE);else strip(-.96,-.04,yT,yE)}
   g.fillStyle=tone(LINE,fg);strip(.9,.945,yT,yE);strip(-.945,-.9,yT,yE);
   if(b){g.fillStyle=tone(DASH,fg);strip(-.03,.03,yT,yE)}}}
+const FACADES=[[150,84,66],[176,152,112],[140,144,150],[96,116,138],[200,188,160],[112,72,62]],AWN=[[172,64,56],[60,98,142],[72,118,86],[190,152,70]],SIDEW=[150,150,144],CURB=[190,190,184];
+function cxAt(y){if(y>=H-1)return CX[H-1]+(y-(H-1))*(CX[H-1]-CX[H-4])/3;const y0=Math.floor(y),f=y-y0;return CX[y0]*(1-f)+CX[y0+1]*f}
+// One building on one side of the road: facade, end face, floor lines, cornice, windows (lit at night) and shop awnings, all as perspective quads.
+function drawBuilding(bi,side,pos){
+ const C=CITY,sg=side?1:-1,z0=bi*C.BL-pos,z1=z0+C.BL;if(z1<-8)return;
+ const zn=Math.max(z0,-6),zm=(Math.max(z0,0)+z1)/2,F=bFl(bi,side,zm),col=FACADES[(hz(bi*5+side*3+1)>>>9)%6],fg=FOG_AMOUNT*Math.min(.88,Math.pow(zm/1000,1.15)),
+  base=sc3(col,side?1:.86),top=F*C.FH,u=sg*C.WL,ue=sg*(C.WL+C.DEPTH);
+ const pt=(zr,uu,hgt)=>{const p=Z0/(zr+Z0),y=HZ+p*(H-HZ);return[cxAt(y)+uu*RH*p,y-hgt*RH*p]};
+ const P4=(a,b,c,d)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.closePath();g.fill()};
+ const Q=(zA,zB,uu,h0,h1)=>P4(pt(zA,uu,h0),pt(zB,uu,h0),pt(zB,uu,h1),pt(zA,uu,h1));
+ if(z0>-6){g.fillStyle=tone(sc3(col,.6),fg);P4(pt(zn,u,0),pt(zn,ue,0),pt(zn,ue,top),pt(zn,u,top))}   // end face, seen above a shorter neighbour
+ const yT=pt(zn,u,top)[1],yB=pt(zn,u,0)[1];
+ g.fillStyle=yT<yB-1?lg(g,0,yT,0,yB,[[0,tone(sc3(base,1.1),fg)],[1,tone(sc3(base,.78),fg)]]):tone(base,fg);Q(zn,z1+.6,u,0,top);
+ if(zm<500){g.fillStyle=tone(sc3(base,.62),fg);for(let f=1;f<F;f++)Q(zn,z1,u,f*C.FH-.03,f*C.FH+.03)}
+ g.fillStyle=tone(sc3(col,1.18),fg);Q(zn,z1,u,top-.09,top+.02);
+ for(let wi=0;wi<4;wi++){const zA=bi*C.BL+(wi+.2)*C.WP-pos,zB=bi*C.BL+(wi+.72)*C.WP-pos;if(zB<-5||zA>C.FAR)continue;
+  const zc=(zA+zB)/2,near=zc<C.WINZR,fd=near?1:1-.75*(zc-C.WINZR)/(C.FAR-C.WINZR),za=Math.max(zA,-5);
+  for(let f=0;f+1<=F+1e-6;f++){const h0=(f?f+.28:.1)*C.FH,h1=(f?f+.72:.7)*C.FH;
+   if(near){g.fillStyle=tone([58,78,98],fg);Q(za,zB,u,h0,h1)}
+   if(DK>.02){const al=litAlpha(((bi*8+wi)*16+f)*2+side,fd,DK);if(al>0){g.globalAlpha=al;g.fillStyle='rgb(255,212,120)';Q(za,zB,u,h0,h1);g.globalAlpha=1}}
+   if(near&&f===0){g.fillStyle=tone(AWN[(hz(bi*8+wi+side)>>>5)%4],fg);P4(pt(za,u,.92*C.FH),pt(zB,u,.92*C.FH),pt(zB,sg*(C.WL-.13),.78*C.FH),pt(za,sg*(C.WL-.13),.78*C.FH))}}}}
 function drawHaze(){const f=shade(FOGC),c='rgb('+(f[0]|0)+','+(f[1]|0)+','+(f[2]|0)+')',c0='rgba('+(f[0]|0)+','+(f[1]|0)+','+(f[2]|0)+',0)';
  g.globalAlpha=.6*FOG_AMOUNT;g.fillStyle=lg(g,0,HZ-16,0,HZ+26,[[0,c0],[.45,c],[1,c0]]);g.fillRect(0,HZ-16,W,42);g.globalAlpha=1}
 const T=(s,x,y,c,al)=>{g.fillStyle=c;g.textAlign=al||'left';g.fillText(s,x,y)};
@@ -126,10 +153,12 @@ function render(s,bikeFor){
  drawGround(pos);drawHaze();
  // everything standing on the road, far to near
  const L=[];
- for(let i=Math.floor(pos/36);i<=Math.floor((pos+600)/36);i++){const hh=Math.imul(i,2654435761)>>>0;if((hh>>>6)%4===0)continue;
+ for(let i=Math.floor(pos/36);i<=Math.floor((pos+600)/36);i++){const hh=Math.imul(i,2654435761)>>>0;if((hh>>>6)%4===0||cityAt(i*36))continue;
   L.push({z:i*36,k:'s',ty:(hh>>>1)%3,off:((hh&1)?1:-1)*(1.3+((hh>>>3)%5)*.22)})}
- for(const c of cars)if(c.z-pos<600)L.push({z:c.z,k:'c',ty:c.ty,off:c.lane,sg:c.st?c.dir:0});
- for(let i=Math.floor(pos/24);i<=Math.floor((pos+420)/24);i++)L.push({z:i*24,k:'d',off:-1.2},{z:i*24,k:'d',off:1.2});
+ for(const c of cars)if(c.z-pos<600)L.push({z:c.z,k:'c',ty:c.ty,off:c.lane,sg:c.st?c.dir:0,car:c});
+ for(let i=Math.floor(pos/24);i<=Math.floor((pos+420)/24);i++)if(!cityAt(i*24))L.push({z:i*24,k:'d',off:-1.2},{z:i*24,k:'d',off:1.2});
+ for(let bi=Math.floor((pos-12)/CITY.BL);bi<=Math.floor((pos+CITY.FAR)/CITY.BL);bi++)if(cityAt(bi*CITY.BL+CITY.BL/2)){
+  L.push({z:(bi+1)*CITY.BL,k:'b',bi,side:0},{z:(bi+1)*CITY.BL,k:'b',bi,side:1},{z:bi*CITY.BL+22,k:'l',off:(bi&1)?-1.14:1.14})}   // a building sorts by its far end
  L.push({z:pos+PZ,k:'p'});L.sort((a,b)=>b.z-a.z);
  const bl=Math.floor(blink*5)%2;
  for(const o of L){const zr=o.z-pos;if(zr<-8)continue;
@@ -137,13 +166,20 @@ function render(s,bikeFor){
   if(o.k==='p'){if(state!=='over'&&!(inv>0&&Math.floor(inv*10)%2)){const sx=W/2+lean*9,bike=bikeFor(braking,DK>.35);
     if(DK>.05)beam((sx-CX[PY])/(RH*PP),PZ,bike.hl);
     put(bike,Math.round(sx),PY,RH*PP*.62/96,0,lean,braking)}}
-  else if(o.k==='c'){const sp=TR[o.ty],w=RH*p*.62,cx=CX[yi]+o.off*RH*p;
+  else if(o.k==='c'){let v=VAR.get(o.car);if(v===undefined){v=Math.random();VAR.set(o.car,v)}const pool=o.ty===2?TRUCKS:CARS,set=pool[Math.floor(v*pool.length)],sp=DK>.35?set.tail:set.off,w=RH*p*.62,cx=CX[yi]+o.off*RH*p;
    if(DK>.05)beam(o.off,zr,sp.hl);
    put(sp,cx,Math.round(y),w/96,fa,0,false);
    if(o.sg&&bl){const q=Math.max(1.5,w*.12);g.fillStyle='#ffb000';g.fillRect(cx+o.sg*w*.46-q/2,y-sp.h*(w/96)*.5,q,q)}}
   else if(o.k==='d'){const w=RH*p,x=CX[yi]+o.off*w,h=w*.11,pw=Math.max(.5,w*.014),al=Math.max(0,1-zr/420);
    g.globalAlpha=al;g.fillStyle=css(shade([226,226,216]));g.fillRect(x-pw/2,y-h,pw,h);g.fillStyle=css(shade([205,72,52]));g.fillRect(x-pw/2,y-h,pw,h*.3);
    if(DK>.1){g.globalCompositeOperation='lighter';g.globalAlpha=al*DK*.8;g.fillStyle='rgb(255,140,70)';g.fillRect(x-pw*1.2,y-h-pw*.3,pw*2.4,h*.3+pw*.6);g.globalCompositeOperation='source-over'}
+   g.globalAlpha=1}
+  else if(o.k==='b')drawBuilding(o.bi,o.side,pos);
+  else if(o.k==='l'){const w=RH*p,x=CX[yi]+o.off*w,hh=w*1.5,pw=Math.max(.6,w*.025),sg=o.off>0?-1:1,al=Math.max(0,1-zr/600),hx=x+sg*w*.2;
+   g.globalAlpha=al;g.fillStyle=css(shade([70,74,78]));g.fillRect(x-pw/2,y-hh,pw,hh);g.fillRect(Math.min(x,hx),y-hh,Math.abs(hx-x),pw);
+   g.fillStyle=css(shade([230,225,200]));g.fillRect(hx-w*.05,y-hh,w*.1,pw*1.4);
+   if(DK>.05){g.globalCompositeOperation='lighter';g.globalAlpha=al*DK;let rg=g.createRadialGradient(hx,y-hh,0,hx,y-hh,w*.5);rg.addColorStop(0,'rgba(255,225,160,.7)');rg.addColorStop(1,'rgba(255,225,160,0)');g.fillStyle=rg;g.fillRect(hx-w*.5,y-hh-w*.5,w,w);
+    g.globalAlpha=al*DK*.5;g.save();g.translate(hx,y);g.scale(1,.22);rg=g.createRadialGradient(0,0,0,0,0,w*.7);rg.addColorStop(0,'rgba(255,225,160,.55)');rg.addColorStop(1,'rgba(255,225,160,0)');g.fillStyle=rg;g.fillRect(-w*.7,-w*.7,w*1.4,w*1.4);g.restore();g.globalCompositeOperation='source-over'}
    g.globalAlpha=1}
   else if(zr>-2){const T=TREES[o.ty];put(T,CX[yi]+o.off*RH*p,Math.round(y),RH*p*(o.ty===2?.4:.7)/T.w,fa,0,false)}}
  g.restore();
@@ -155,8 +191,7 @@ function render(s,bikeFor){
  if(state==='title'||state==='over'){g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,70,W,80);g.font='bold 15px "Courier New",monospace';
   T(state==='title'?'RAD RIDER 2':'GAME OVER',W/2,82,'#fff','center');g.font='bold 9px "Courier New",monospace';
   T(state==='over'?'SC '+sc+'   BEST '+Math.max(s.best,sc):'BEST '+s.best,W/2,108,'#e9e7dc','center');
-  if(state==='title'||s.overT>1)T('TAP TO '+(state==='title'?'START':'RESTART'),W/2,126,'#e2b93a','center');
-  g.font='bold 6px "Courier New",monospace';T('BUILD '+self.BUILD,W-5,H-10,'#0F0','right');g.textAlign='left'}
+  if(state==='title'||s.overT>1)T('TAP TO '+(state==='title'?'START':'RESTART'),W/2,126,'#e2b93a','center');g.textAlign='left'}
  g.setTransform(1,0,0,1,0,0);
  if(opt.dither)dither(g,cv,2,opt.dither)}
-return{render}}
+return{render,setTraffic}}

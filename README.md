@@ -27,6 +27,14 @@ There is no build step. The browser loads the files in `js/` directly.
 ## Tuning the environment
 The environment block in `js/game.js` (palettes `GRN`, `DIRT`, `ASPH` and friends, the meadow patch edges `US`, stripe length `BZ`, draw distance `FARZ`, and `CLOUDS`) controls the ground, road and sky colors. Trees are drawn in `js/procedural.js` (`pine`, `oak`, `bush`). Sun, moon and dusk glow are in `drawSky`. `FOG_AMOUNT` at the top of `js/game.js` is the one fog dial (1 = thick, 0 = none).
 
+## Cities
+City zones, the rider limit, building heights and the window-lighting rules are ported from the original (`js/city.js`, shared by the simulation and the renderer). The look is in `drawBuilding` and the `FACADES`, `AWN`, `SIDEW` and `CURB` colors in `js/game.js`.
+
+## Traffic sprites (cars and trucks)
+Add any number of car and truck PNGs (same 400x400 rules as the bikes) and list them in `sprites/sprites.json` under `traffic.cars` and `traffic.trucks`. Each car or truck gets one at random when it first appears, so 3 cars and 3 trucks (or 10) all work. An empty list keeps the code-drawn ones.
+- `k`: scale. A car should come out about 96 units wide, so `k` = 96 / (the car's width in pixels on the 400x400 canvas).
+- Optional per vehicle: `sw` (shadow half-width) and `hl` (headlight beam `{hw,len,zf,a}`). The same options work for the bikes under `vehicles`.
+
 ## Add before deploying
 `app-icons/app-icon-192.png` and `app-icons/app-icon-512.png`. The app runs without them, but the install icon will be missing.
 
@@ -48,7 +56,7 @@ The environment block in `js/game.js` (palettes `GRN`, `DIRT`, `ASPH` and friend
 - Name files `<id>-sprite.png` and list them in `sprites/sprites.json`.
 
 ## Not ported yet
-Menus and settings, tour/routes mode, city zones, the on-screen NES pad, gamepad, color schemes, the other vehicles, and the original's pixel-art HUD. High scores are saved under `rr2-` keys so they don't touch the original game's.
+Menus and settings, tour/routes mode, the on-screen NES pad, gamepad, color schemes, the other vehicles, and the original's pixel-art HUD. High scores are saved under `rr2-` keys so they don't touch the original game's.
 
 ## Deploying changes
 The service worker caches the app. Bump `CACHE` in `sw.js` on each deploy so installed copies pick up the new files.

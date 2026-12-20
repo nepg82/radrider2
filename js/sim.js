@@ -1,6 +1,7 @@
 // Simulation: speed, steering, traffic, collisions, difficulty and the day/night clock.
 // Ported from the original game with its logic unchanged; only drawing, menus and input hardware were removed.
 import {setTrack,makeSections,curveAt,setCM} from './track.js';
+import {CITY,cityAt} from './city.js';
 export const W=160,H=240,HZ=86,Z0=40,RH=70,PY=200,PP=(PY-HZ)/(H-HZ),PZ=Z0/PP-Z0;
 const DIFF=[
  {n:'EASY',sp:105,gap:1.35,ramp:.35,lives:3,cm:.85,rs:2,lc:0,sig:1,wv:0},
@@ -20,8 +21,6 @@ const ROUTES=[
 let state='title',menuFrom='title',pos=0,px=0,speed=0,cars=[],lives=3,inv=0,t=0,spawnT=1,bg=0,overT=0,blink=0,braking=false,gassing=false,bothT=0,sc=0,
  diff=1,rd=1,mode='inf',runMode='inf',nRoutes=5,routes=[],ri=0,rt=0,crashes=0,clT=0,tourTime=0,quitConfirm=false,his=[0,0,0,0],holdDir=0,holdT=0,lean=0,dk=0,tm=2,rtm=2,ctrl=0,
  god=false,rgod=false,fol=false,gp=false,ap=false,tapT=9,fl=.5,padState={};
-// the original's city zones are not ported yet
-const CITY={PXMAX:1.35},cityAt=()=>false;
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 try{for(let i=0;i<4;i++)his[i]=+localStorage.getItem('rr2-hi'+i)||0}catch(e){}
 let readInput=()=>({l:false,r:false,b:false,a:false,both:false});

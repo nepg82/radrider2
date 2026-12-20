@@ -28,6 +28,6 @@ export function tint(P,mode){const{d,w,h}=P,c=document.createElement('canvas');c
  for(let i=0;i<w*h*4;i+=4){const R=d[i],m=d[i+3]>200&&R>110?Math.max(0,Math.min(1,(R-1.9*Math.max(d[i+1],d[i+2])-40)/90)):0,f=mode<0?-.55*m:.45*m;
   for(let q=0;q<3;q++)o[i+q]=f<0?d[i+q]*(1+f):d[i+q]+(255-d[i+q])*f;o[i+3]=d[i+3]}
  x.putImageData(id,0,0);return c}
-export function buildVehicle(img,k0=.23){const P=prep(img),w=P.w,h=P.h,k=k0*400/w,L=lights(P.d,w,h),out={n:L.length};
- for(const[key,m,mode]of[['off',0,-1],['tail',1.8,0],['brake',3,1]]){const c=mode?tint(P,mode):P.c;c.w=w*k;c.h=h*k;c.ax=w/2*k;c.ay=h*.97*k;c.bk=1;c.hl={hw:.2,len:80,zf:18,a:.45};c.sw=17*k0/.23;c.lights=m?L.map(l=>[l[0]*k,l[1]*k,l[2]*k*m]):[];out[key]=c}
+export function buildVehicle(img,k0=.23,opt={}){const P=prep(img),w=P.w,h=P.h,k=k0*400/w,L=lights(P.d,w,h),out={n:L.length};
+ for(const[key,m,mode]of[['off',0,-1],['tail',1.8,0],['brake',3,1]]){const c=mode?tint(P,mode):P.c;c.w=w*k;c.h=h*k;c.ax=w/2*k;c.ay=h*.97*k;c.bk=1;c.hl=opt.hl||{hw:.2,len:80,zf:18,a:.45};c.sw=opt.sw??17*k0/.23;c.lights=m?L.map(l=>[l[0]*k,l[1]*k,l[2]*k*m]):[];out[key]=c}
  return out}

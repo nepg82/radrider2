@@ -2,7 +2,7 @@
 import {mk,V,Hh,poly,ell,rr} from './gfx.js';
 
 // How far ahead of the car or truck its headlight beam starts, in world units (the player's bike uses zf in sprites.js). Higher = further up the road.
-const HEAD_AHEAD=20;
+export const HEAD_AHEAD=20;
 
 export function car(c1,c2,c3,br){const c=mk(96,64),g=c.g,t=br?'#ff3326':'#9c1812';
  ell(g,48,60,46,5,'rgba(0,0,0,.4)');

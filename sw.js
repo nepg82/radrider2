@@ -1,5 +1,5 @@
-// Bump CACHE when you deploy changes you want users to pick up immediately.
-const CACHE = 'rad-rider-2-v0.4.0';
+importScripts('version.js');
+const CACHE = 'rad-rider-' + self.BUILD;
 const ASSETS = ['./', 'index.html', 'lab.html', 'style.css', 'manifest.json',
   'js/game-main.js', 'js/game.js', 'js/sim.js', 'js/track.js', 'js/city.js', 'js/input.js',
   'js/lab.js', 'js/scene.js', 'js/sprites.js', 'js/procedural.js', 'js/gfx.js', 'js/dither.js',

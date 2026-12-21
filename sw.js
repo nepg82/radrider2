@@ -3,7 +3,7 @@ const CACHE = 'rad-rider-' + self.BUILD;
 const ASSETS = ['./', 'index.html', 'lab.html', 'style.css', 'manifest.json',
   'js/game-main.js', 'js/game.js', 'js/sim.js', 'js/track.js', 'js/city.js', 'js/input.js',
   'js/lab.js', 'js/scene.js', 'js/sprites.js', 'js/procedural.js', 'js/gfx.js', 'js/dither.js',
-  'sprites/sprites.json', 'sprites/sport-sprite.png', 'sprites/chopper-sprite.png',
+  'js/ui.js', 'sprites/sprites.json', 'sprites/sport-sprite.png', 'sprites/chopper-sprite.png',
   'app-icons/app-icon-192.png', 'app-icons/app-icon-512.png'];
 
 // Each asset is added on its own, so a file that doesn't exist yet (an icon or sprite you haven't added) can't break the install.

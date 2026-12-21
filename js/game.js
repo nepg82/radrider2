@@ -183,16 +183,8 @@ function render(s,bikeFor){
    g.globalAlpha=1}
   else if(zr>-2){const T=TREES[o.ty];put(T,CX[yi]+o.off*RH*p,Math.round(y),RH*p*(o.ty===2?.4:.7)/T.w,fa,0,false)}}
  g.restore();
- // HUD and screens
- g.font='bold 9px "Courier New",monospace';g.textBaseline='top';
- g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,W,14);
- T('SC '+String(sc).padStart(5,'0'),4,3,'#e9e7dc');
- for(let i=0;i<lives;i++){g.fillStyle='#e9e7dc';g.beginPath();g.arc(W-8-i*9,7,3,0,7);g.fill()}
- if(state==='title'||state==='over'){g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,70,W,80);g.font='bold 15px "Courier New",monospace';
-  T(state==='title'?'RAD RIDER 2':'GAME OVER',W/2,82,'#fff','center');g.font='bold 9px "Courier New",monospace';
-  T(state==='over'?'SC '+sc+'   BEST '+Math.max(s.best,sc):'BEST '+s.best,W/2,108,'#e9e7dc','center');
-  if(state==='title'||s.overT>1)T('TAP TO '+(state==='title'?'START':'RESTART'),W/2,126,'#e2b93a','center');
-    g.font='bold 6px "Courier New",monospace';T('BUILD '+self.BUILD,W-5,H-10,'#0F0','right');g.textAlign='left'}
+ // The UI module owns the entire HUD and all screens; avoid drawing a duplicate underneath it.
+ if(opt.overlay)opt.overlay(g,s);
  g.setTransform(1,0,0,1,0,0);
  if(opt.dither)dither(g,cv,2,opt.dither)}
 return{render,setTraffic}}

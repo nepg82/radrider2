@@ -20,13 +20,29 @@ const ROUTES=[
  {name:'THE GAUNTLET',len:13000,seed:83,sharp:1.6,gap:.65,spd:25}];
 let state='title',menuFrom='title',pos=0,px=0,speed=0,cars=[],lives=3,inv=0,t=0,spawnT=1,bg=0,overT=0,blink=0,braking=false,gassing=false,bothT=0,sc=0,
  diff=1,rd=1,mode='inf',runMode='inf',nRoutes=5,routes=[],ri=0,rt=0,crashes=0,clT=0,tourTime=0,quitConfirm=false,his=[0,0,0,0],holdDir=0,holdT=0,lean=0,dk=0,tm=2,rtm=2,ctrl=0,
- god=false,rgod=false,fol=false,gp=false,ap=false,tapT=9,fl=.5,padState={};
+ god=false,rgod=false,fol=false,gp=false,ap=false,tapT=9,fl=.5,padState={},confirmReset=false,restored=false,newBest=false,bestT=0;
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-try{for(let i=0;i<4;i++)his[i]=+localStorage.getItem('rr2-hi'+i)||0}catch(e){}
+try{const d0=localStorage.getItem('rr2-diff');if(d0!==null)diff=Math.min(3,Math.max(0,+d0||0));
+ const t0=localStorage.getItem('rr2-tm');if(t0!==null)tm=Math.min(2,Math.max(0,+t0||0));
+ const c0=localStorage.getItem('rr2-ctrl');if(c0!==null)ctrl=c0==='1'?1:0;
+ if(localStorage.getItem('rr2-mode')==='tour')mode='tour';
+ const n0=+localStorage.getItem('rr2-n');if(n0)nRoutes=Math.min(7,Math.max(3,n0));
+ for(let i=0;i<4;i++)his[i]=+localStorage.getItem('rr2-hi'+i)||0}catch(e){}
+rd=diff;
 let readInput=()=>({l:false,r:false,b:false,a:false,both:false});
 export const setInputSource=f=>{readInput=f};
 export const setTimeMode=m=>{tm=m};   // 0 day, 1 night, 2 cycle
-function finishRoute(){}
+function finishRoute(){
+ tourTime+=rt;overT=0;restored=false;const D=DIFF[rd];
+ if(ri>=routes.length-1){
+  const k='rr2-bt'+rd+'_'+routes.length;let b=0;try{b=+localStorage.getItem(k)||0}catch(e){}
+  newBest=!rgod&&(!b||tourTime<b);bestT=newBest?tourTime:b;if(newBest)save(k,tourTime);
+  state='tourdone';
+ }else{
+  if(lives<D.lives&&(D.rs===2||(D.rs===1&&crashes===0))){lives++;restored=true}
+  state='results';
+ }
+}
 setTrack();
 const ss=u=>u*u*(3-2*u),TCYC=180;
 function phaseDk(tt){tt=((tt%TCYC)+TCYC)%TCYC;if(tt<70)return 0;if(tt<95)return ss((tt-70)/25);if(tt<155)return 1;return 1-ss((tt-155)/25)}
@@ -137,5 +153,24 @@ function update(dt){
 }
 
 export {update,startGame};
-export const press=()=>{if(state==='title'||(state==='over'&&overT>1))startGame()};
-export const snap=()=>({state,pos,px,speed,cars,lives,inv,t,lean,dk,braking,sc,blink,bg,overT,fol,best:his[rd]});
+// ---- menu and flow actions (ported from the original) ----
+function pause(){if(state==='play'){state='paused';quitConfirm=false}}
+function resume(){if(state==='paused')state='play'}
+function openMenu(){menuFrom=state;state='menu';confirmReset=false}
+function closeMenu(){state=menuFrom;confirmReset=false}
+function cycleMode(){mode=mode==='inf'?'tour':'inf';save('rr2-mode',mode);confirmReset=false}
+function chRoutes(d){nRoutes=Math.min(7,Math.max(3,nRoutes+d));save('rr2-n',nRoutes)}
+function cycleDiff(){diff=(diff+1)%4;save('rr2-diff',diff);confirmReset=false}
+function cycleTm(){tm=(tm+1)%3;save('rr2-tm',tm)}
+function cycleCtrl(){ctrl=ctrl?0:1;save('rr2-ctrl',ctrl)}
+function quit(){if(!quitConfirm){quitConfirm=true;return}toTitle()}
+function resetBest(){if(!confirmReset){confirmReset=true;return}
+ his=[0,0,0,0];for(let i=0;i<4;i++){save('rr2-hi'+i,0);for(let n=3;n<=7;n++)save('rr2-bt'+i+'_'+n,0)}confirmReset=false}
+function cont(){if(state==='title')startGame();
+ else if(state==='over'&&overT>.7)toTitle();
+ else if(state==='results'&&overT>.7)nextRoute();
+ else if(state==='tourdone'&&overT>.7)toTitle()}
+const toggleGod=()=>{god=!god};
+export const actions={pause,resume,openMenu,closeMenu,cycleMode,chRoutes,cycleDiff,cycleTm,cycleCtrl,quit,resetBest,cont,startGame,toTitle,toggleGod};
+const fmt=x=>{const m=Math.floor(x/60),r=x-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1)};
+export const snap=()=>({state,menuFrom,pos,px,speed,cars,lives,inv,t,rt,lean,dk,braking,sc,blink,bg,overT,fol,gassing,ctrl,tm,god,rgod,quitConfirm,confirmReset,mode,nRoutes,runMode,routeIndex:ri+1,routeCount:routes.length,routeName:routes[ri]?.name||'',nextRouteName:routes[ri+1]?.name||'',routeLength:routes[ri]?.len||0,routeProgress:routes[ri]?Math.min(1,pos/routes[ri].len):0,crashes,tourTime,restored,newBest,bestTime:bestT,routeBest:(()=>{try{return +localStorage.getItem('rr2-bt'+diff+'_'+nRoutes)||0}catch(e){return 0}})(),diffName:DIFF[diff].n,best:his[(state==='play'||state==='over')?rd:diff]});

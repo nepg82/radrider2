@@ -56,7 +56,8 @@ Add any number of car and truck PNGs (same 400x400 rules as the bikes) and list 
 - Name files `<id>-sprite.png` and list them in `sprites/sprites.json`.
 
 ## Not ported yet
-Menus and settings, tour/routes mode, the on-screen NES pad, gamepad, color schemes, the other vehicles, and the original's pixel-art HUD. High scores are saved under `rr2-` keys so they don't touch the original game's.
+
+Gamepad support, color schemes, and the original's pixel-art HUD remain future work. The menu, tour/routes flow, route results and records, and on-screen control pad are now implemented. High scores and tour records are saved under `rr2-` keys so they don't touch the original game's.
 
 ## Deploying changes
-The service worker caches the app. Bump `CACHE` in `sw.js` on each deploy so installed copies pick up the new files.
+The service worker caches the app. `sw.js` imports `version.js` and uses `self.BUILD` in its cache name; advance that build identifier on each deploy so installed copies pick up the new files.

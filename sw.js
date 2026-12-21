@@ -1,10 +1,31 @@
 importScripts('version.js');
 const CACHE = 'rad-rider-' + self.BUILD;
-const ASSETS = ['./', 'index.html', 'lab.html', 'style.css', 'manifest.json',
-  'js/game-main.js', 'js/game.js', 'js/sim.js', 'js/track.js', 'js/city.js', 'js/input.js',
-  'js/lab.js', 'js/scene.js', 'js/sprites.js', 'js/procedural.js', 'js/gfx.js', 'js/dither.js',
-  'js/ui.js', 'sprites/sprites.json', 'sprites/sport-sprite.png', 'sprites/chopper-sprite.png',
-  'app-icons/app-icon-192.png', 'app-icons/app-icon-512.png'];
+const ASSETS = ['./',
+				'app-icons/app-icon-192.png',
+				'app-icons/app-icon-512.png',
+				'js/city.js',
+				'js/dither.js',
+				'js/game-main.js',
+				'js/game.js',
+				'js/gfx.js',
+				'js/input.js',
+				'js/lab.js',
+				'js/procedural.js',
+				'js/scene.js',
+				'js/sim.js',
+				'js/sprites.js',
+				'js/track.js',
+				'js/ui.js',
+				'sprites/chopper-sprite.png',
+				'sprites/chopper2-sprite.png',
+				'sprites/chopper3-sprite.png',
+				'sprites/sport-sprite.png',
+				'sprites/sprites.json',
+				'index.html',
+				'lab.html',
+				'style.css',
+				'manifest.json',
+				'version.js'];
 
 // Each asset is added on its own, so a file that doesn't exist yet (an icon or sprite you haven't added) can't break the install.
 self.addEventListener('install', e => {

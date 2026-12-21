@@ -2,7 +2,7 @@
 // Ported from the original game with its logic unchanged; only drawing, menus and input hardware were removed.
 import {setTrack,makeSections,curveAt,setCM} from './track.js';
 import {CITY,cityAt} from './city.js';
-export const W=160,H=240,HZ=86,Z0=40,RH=70,PY=200,PP=(PY-HZ)/(H-HZ),PZ=Z0/PP-Z0;
+export const W=160,H=240,HZ=100,Z0=40,RH=70,PY=200,PP=(PY-HZ)/(H-HZ),PZ=Z0/PP-Z0;
 const DIFF=[
  {n:'EASY',sp:105,gap:1.35,ramp:.35,lives:3,cm:.85,rs:2,lc:0,sig:1,wv:0},
  {n:'NORMAL',sp:120,gap:1,ramp:.5,lives:3,cm:1,rs:1,lc:0,sig:1,wv:0},

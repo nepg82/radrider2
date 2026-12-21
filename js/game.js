@@ -111,7 +111,7 @@ function drawGround(pos){
   g.fillStyle=tone(sc3(DIRT,.95+((h1>>>9)%10)/100),fg);strip(-1.32,1.32,yT,yE);
   g.fillStyle=tone(b?RUMA:RUMB,fg);strip(-1.1,1.1,yT,yE)}
   g.fillStyle=tone(sc3(ASPH[b],.97+((h1>>>5)%7)/100),fg);strip(-1,1,yT,yE);
-  if(thick>1.5&&zm<420){g.fillStyle=tone(WEAR,fg);for(const c of[-.67,-.33,.33,.67])strip(c-.06,c+.06,yT,yE)}
+  if(false&&thick>1.5&&zm<420){g.fillStyle=tone(WEAR,fg);for(const c of[-.67,-.33,.33,.67])strip(c-.06,c+.06,yT,yE)}
   const hp=hz(k*3+11);if(hp%9===0&&thick>1){g.fillStyle=tone(PATCH[(hp>>>3)&1],fg);if(hp&1)strip(.04,.96,yT,yE);else strip(-.96,-.04,yT,yE)}
   g.fillStyle=tone(LINE,fg);strip(.9,.945,yT,yE);strip(-.945,-.9,yT,yE);
   if(b){g.fillStyle=tone(DASH,fg);strip(-.03,.03,yT,yE)}}}
@@ -125,7 +125,19 @@ function drawBuilding(bi,side,pos){
  const pt=(zr,uu,hgt)=>{const p=Z0/(zr+Z0),y=HZ+p*(H-HZ);return[cxAt(y)+uu*RH*p,y-hgt*RH*p]};
  const P4=(a,b,c,d)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.closePath();g.fill()};
  const Q=(zA,zB,uu,h0,h1)=>P4(pt(zA,uu,h0),pt(zB,uu,h0),pt(zB,uu,h1),pt(zA,uu,h1));
- if(z0>-6){g.fillStyle=tone(sc3(col,.6),fg);P4(pt(zn,u,0),pt(zn,ue,0),pt(zn,ue,top),pt(zn,u,top))}   // end face, seen above a shorter neighbour
+ if(z0>-6){
+  g.fillStyle=tone(sc3(col,.6),fg);P4(pt(zn,u,0),pt(zn,ue,0),pt(zn,ue,top),pt(zn,u,top)); // road-facing end wall
+  // Windows on the end wall use the same square proportions as the side facade.
+  const endNear=z0<C.WINZR,endFd=endNear?1:1-.75*(z0-C.WINZR)/(C.FAR-C.WINZR);
+  for(let f=0;f<F;f++){
+   const h0=(f?f+.28:.1)*C.FH,h1=(f?f+.72:.7)*C.FH,winW=h1-h0;
+   for(let wi=0;wi<2;wi++){
+    const center=u+(ue-u)*(.32+wi*.36),wa=center-winW/2,wb=center+winW/2;
+    if(endNear){g.fillStyle=tone([58,78,98],fg);P4(pt(zn,wa,h0),pt(zn,wb,h0),pt(zn,wb,h1),pt(zn,wa,h1))}
+    if(DK>.02){const al=litAlpha(((bi*8+4+wi)*16+f)*2+side,endFd,DK);if(al>0){g.globalAlpha=al;g.fillStyle='rgb(255,212,120)';P4(pt(zn,wa,h0),pt(zn,wb,h0),pt(zn,wb,h1),pt(zn,wa,h1));g.globalAlpha=1}}
+   }
+  }
+ }
  const yT=pt(zn,u,top)[1],yB=pt(zn,u,0)[1];
  g.fillStyle=yT<yB-1?lg(g,0,yT,0,yB,[[0,tone(sc3(base,1.1),fg)],[1,tone(sc3(base,.78),fg)]]):tone(base,fg);Q(zn,z1+.6,u,0,top);
  if(zm<500){g.fillStyle=tone(sc3(base,.62),fg);for(let f=1;f<F;f++)Q(zn,z1,u,f*C.FH-.03,f*C.FH+.03)}
@@ -136,6 +148,71 @@ function drawBuilding(bi,side,pos){
    if(near){g.fillStyle=tone([58,78,98],fg);Q(za,zB,u,h0,h1)}
    if(DK>.02){const al=litAlpha(((bi*8+wi)*16+f)*2+side,fd,DK);if(al>0){g.globalAlpha=al;g.fillStyle='rgb(255,212,120)';Q(za,zB,u,h0,h1);g.globalAlpha=1}}
    if(near&&f===0){g.fillStyle=tone(AWN[(hz(bi*8+wi+side)>>>5)%4],fg);P4(pt(za,u,.92*C.FH),pt(zB,u,.92*C.FH),pt(zB,sg*(C.WL-.13),.78*C.FH),pt(za,sg*(C.WL-.13),.78*C.FH))}}}}
+function drawCityFront(pos){
+ // Build the distant city entrance from fixed, world-space building fronts.
+ // The existing side-facing city canyon is rendered separately by drawBuilding().
+ let entry=-1;
+ for(let zi=Math.floor(pos/CITY.ZONE)+1;zi<=Math.floor((pos+FARZ)/CITY.ZONE);zi++){
+  const z=zi*CITY.ZONE;
+  if(cityAt(z+1)&&!cityAt(z-1)){entry=z;break}
+ }
+ if(entry<0)return;
+
+ const zr=entry-pos,p=Z0/(zr+Z0),y=HZ+p*(H-HZ);
+ if(y<=HZ+1||y>=H-1)return;
+ const zone=Math.floor(entry/CITY.ZONE),baseY=y,fg=FOG_AMOUNT*Math.min(.88,Math.pow(zr/1000,1.15));
+ const pt=(u,h)=>[cxAt(y)+u*RH*p,baseY-h*RH*p];
+ const quad=(a,b,c,d)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.closePath();g.fill()};
+ const floorBand=(u0,u1,h,t,col)=>{g.fillStyle=col;quad(pt(u0,h),pt(u1,h),pt(u1,h+t),pt(u0,h+t))};
+ const shoulder=1.08,extent=128;
+
+ for(let side=0;side<2;side++){
+  const dir=side===0?-1:1;
+  let roadEdge=dir*shoulder,index=0;
+  while(Math.abs(roadEdge)<extent){
+   const key=hz(zone*1009+index*17+side*7919);
+   const width=3.1+((key>>>8)%30)/10;
+   const outer=roadEdge+dir*width,u0=Math.min(roadEdge,outer),u1=Math.max(roadEdge,outer);
+   const floors=CITY.FMIN+(key>>>11)%(CITY.FMAX-CITY.FMIN+1);
+   const col=FACADES[(hz(key*5+1)>>>9)%FACADES.length],base=sc3(col,side ? .98 : .86),top=floors*CITY.FH;
+   const a=pt(u0,0),b=pt(u1,0),c=pt(u1,top),d=pt(u0,top);
+   const leftX=Math.min(a[0],b[0]),rightX=Math.max(a[0],b[0]);
+   if(rightX>=-8&&leftX<=W+8&&baseY>HZ){
+    // Front-facing facade, with subtle vertical lighting and a raised roof cap.
+    g.fillStyle=lg(g,0,d[1],0,baseY,[[0,tone(sc3(base,1.12),fg)],[1,tone(sc3(base,.78),fg)]]);
+    quad(a,b,c,d);
+    g.fillStyle=tone(sc3(col,1.22),fg);floorBand(u0,u1,top-.055,.055,tone(sc3(col,1.22),fg));
+
+    // Building joints and a narrow shaded return at the outside edge.
+    g.fillStyle=tone(sc3(col,.58),fg);
+    floorBand(side===0?u0:u1-.035,side===0?u0+.035:u1,0,top,tone(sc3(col,.58),fg));
+
+    // Floor divisions follow the facade plane rather than screen-space scanlines.
+    for(let f=1;f<floors;f++)floorBand(u0,u1,f*CITY.FH-.025,.035,tone(sc3(col,.62),fg));
+
+    // Square window bays, matching the proportions of the city-canyon windows.
+    const cols=width>4.6?3:2;
+    for(let f=0;f<floors;f++)for(let wi=0;wi<cols;wi++){
+     const h0=(f?f+.28:.1)*CITY.FH,h1=(f?f+.72:.7)*CITY.FH,winW=h1-h0;
+     const center=u0+width*(wi+.5)/cols,wa=center-winW/2,wb=center+winW/2;
+     const near=zr<CITY.WINZR;
+     if(near){g.fillStyle=tone([58,78,98],fg);quad(pt(wa,h0),pt(wb,h0),pt(wb,h1),pt(wa,h1))}
+     if(DK>.02){
+      const winId=((zone*97+index*13+side*7919)*16+f*cols+wi),al=litAlpha(winId,Math.max(.08,1-zr/CITY.FAR),DK);
+      if(al>0){g.globalAlpha=al;g.fillStyle='rgb(255,212,120)';quad(pt(wa,h0),pt(wb,h0),pt(wb,h1),pt(wa,h1));g.globalAlpha=1}
+     }
+    }
+
+    // Ground-floor awning band gives the entrance row some street-level detail.
+    if(zr<CITY.WINZR){
+     const aw=AWN[(hz(key+side*31)>>>5)%AWN.length];
+     g.fillStyle=tone(aw,fg);floorBand(u0+width*.08,u1-width*.08,.78*CITY.FH,.12*CITY.FH,tone(aw,fg));
+    }
+   }
+   roadEdge=outer;index++;
+  }
+ }
+}
 function drawHaze(){const f=shade(FOGC),c='rgb('+(f[0]|0)+','+(f[1]|0)+','+(f[2]|0)+')',c0='rgba('+(f[0]|0)+','+(f[1]|0)+','+(f[2]|0)+',0)';
  g.globalAlpha=.6*FOG_AMOUNT;g.fillStyle=lg(g,0,HZ-16,0,HZ+26,[[0,c0],[.45,c],[1,c0]]);g.fillRect(0,HZ-16,W,42);g.globalAlpha=1}
 const T=(s,x,y,c,al)=>{g.fillStyle=c;g.textAlign=al||'left';g.fillText(s,x,y)};
@@ -150,7 +227,7 @@ function render(s,bikeFor){
  let x=W/2,dx=0;
  for(let y=H-1;y>HZ;y--){const p=(y-HZ)/(H-HZ),zr=Z0/p-Z0;dx+=curveAt(pos+zr)*.004;x+=dx;CX[y]=x-px*RH*p}
  CX[HZ]=CX[HZ+1];CX[H]=2*CX[H-1]-CX[H-2];CX[H+1]=2*CX[H]-CX[H-1];
- drawGround(pos);drawHaze();
+ drawGround(pos);drawCityFront(pos);drawHaze();
  // everything standing on the road, far to near
  const L=[];
  for(let i=Math.floor(pos/36);i<=Math.floor((pos+600)/36);i++){const hh=Math.imul(i,2654435761)>>>0;if((hh>>>6)%4===0||cityAt(i*36))continue;

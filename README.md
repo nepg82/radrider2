@@ -55,9 +55,5 @@ Add any number of car and truck PNGs (same 400x400 rules as the bikes) and list 
 - Strongly red pixels become lights (dim when off, normal tail light, brighter when braking), so keep red out of the artwork elsewhere.
 - Name files `<id>-sprite.png` and list them in `sprites/sprites.json`.
 
-## Not ported yet
-
-Gamepad support, color schemes, and the original's pixel-art HUD remain future work. The menu, tour/routes flow, route results and records, and on-screen control pad are now implemented. High scores and tour records are saved under `rr2-` keys so they don't touch the original game's.
-
 ## Deploying changes
 The service worker caches the app. `sw.js` imports `version.js` and uses `self.BUILD` in its cache name; advance that build identifier on each deploy so installed copies pick up the new files.

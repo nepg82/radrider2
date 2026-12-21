@@ -108,8 +108,9 @@ function drawGround(pos){
   g.fillStyle=tone(sc3(GRN[h1%8],gm),fg);g.fillRect(0,yT,W,yE-yT);
   if(thick>.9)for(const side of[-1,1])for(let i=0;i<US.length-1;i++){const hh=hz(k*131+i*17+(side>0?5:0)),ua=US[i]*(1+((hh>>>8)%100-50)/450),ub=US[i+1]*(1+((hh>>>16)%100-50)/450);
    g.fillStyle=tone(sc3(GRN[hh%8],gm),fg);if(side>0)strip(ua,ub,yT,yE);else strip(-ub,-ua,yT,yE)}
-  g.fillStyle=tone(sc3(DIRT,.95+((h1>>>9)%10)/100),fg);strip(-1.32,1.32,yT,yE);
-  g.fillStyle=tone(b?RUMA:RUMB,fg);strip(-1.1,1.1,yT,yE)}
+  //g.fillStyle=tone(sc3(DIRT,.95+((h1>>>9)%10)/100),fg);strip(-1.32,1.32,yT,yE);
+  //g.fillStyle=tone(b?RUMA:RUMB,fg);strip(-1.1,1.1,yT,yE)
+  }
   g.fillStyle=tone(sc3(ASPH[b],.97+((h1>>>5)%7)/100),fg);strip(-1,1,yT,yE);
   if(false&&thick>1.5&&zm<420){g.fillStyle=tone(WEAR,fg);for(const c of[-.67,-.33,.33,.67])strip(c-.06,c+.06,yT,yE)}
   const hp=hz(k*3+11);if(hp%9===0&&thick>1){g.fillStyle=tone(PATCH[(hp>>>3)&1],fg);if(hp&1)strip(.04,.96,yT,yE);else strip(-.96,-.04,yT,yE)}
@@ -213,6 +214,62 @@ function drawCityFront(pos){
   }
  }
 }
+
+function drawFinishLine(pos,zFin){
+ const rows=3,cols=8,halfLen=9,z0=zFin-halfLen,z1=zFin+halfLen;
+ if(z1<0||z0>FARZ)return;
+ for(let r=0;r<rows;r++){
+  const ra=z0+(z1-z0)*r/rows,rb=z0+(z1-z0)*(r+1)/rows;
+  if(rb<1||ra>FARZ)continue;
+  const zn=Math.max(ra,1),zf=Math.min(rb,FARZ);
+  const yB=Math.min(H,yOf(zn)),yT=Math.max(HZ,yOf(zf));
+  if(yB-yT<.05)continue;
+  const fg=FOG_AMOUNT*Math.min(.88,Math.pow(Math.max(0,(zn+zf)/2)/1000,1.15));
+  for(let c=0;c<cols;c++){
+   const ua=-1+2*c/cols,ub=-1+2*(c+1)/cols;
+   g.fillStyle=tone((r+c)%2===0?[244,244,240]:[28,28,32],fg);
+   strip(ua,ub,yT,yB+.3);
+  }
+ }
+}
+function drawFinishGantry(zr){
+ if(zr<1||zr>FARZ)return;
+ const p=Z0/(zr+Z0),y=HZ+p*(H-HZ),yi=Math.min(H-1,Math.max(HZ+1,Math.round(y)));
+ const w=RH*p,cx=CX[yi],fg=FOG_AMOUNT*Math.min(.85,Math.max(0,(zr-60)/520)*.85);
+ const postU=1.18,postW=Math.max(1,w*.06),postH=w*1.12;
+ const xL=cx-postU*w,xR=cx+postU*w;
+ const yTop=y-postH,banH=Math.max(2,w*.26);
+ // Vertical support posts
+ g.fillStyle=tone([110,114,120],fg);
+ g.fillRect(xL-postW/2,yTop,postW,postH);
+ g.fillRect(xR-postW/2,yTop,postW,postH);
+ g.fillStyle=tone([165,168,174],fg);
+ g.fillRect(xL-postW/2,yTop,postW*.35,postH);
+ g.fillRect(xR-postW/2,yTop,postW*.35,postH);
+ // Full checkered banner (no stripe)
+ const bx=xL-postW*.2,bw=(xR-xL)+postW*.4,cols=16,rows=3,cw=bw/cols,rh=banH/rows;
+ for(let r=0;r<rows;r++){
+  for(let c=0;c<cols;c++){
+   g.fillStyle=tone((r+c)%2===0?[244,244,240]:[24,24,28],fg);
+   g.fillRect(bx+c*cw,yTop+r*rh,cw+.2,rh+.2);
+  }
+ }
+ // Subtle night spotlights under the banner
+ if(DK>.1){
+  g.globalCompositeOperation='lighter';
+  g.globalAlpha=DK*.65;
+  for(const u of[-.6,0,.6]){
+   const lx=cx+u*w,ly=yTop+banH,lr=w*.22;
+   const rg=g.createRadialGradient(lx,ly,0,lx,ly,lr);
+   rg.addColorStop(0,'rgba(255,240,190,.85)');
+   rg.addColorStop(1,'rgba(255,240,190,0)');
+   g.fillStyle=rg;
+   g.fillRect(lx-lr,ly-lr*.4,lr*2,lr*1.4);
+  }
+  g.globalAlpha=1;
+  g.globalCompositeOperation='source-over';
+ }
+}
 function drawHaze(){const f=shade(FOGC),c='rgb('+(f[0]|0)+','+(f[1]|0)+','+(f[2]|0)+')',c0='rgba('+(f[0]|0)+','+(f[1]|0)+','+(f[2]|0)+',0)';
  g.globalAlpha=.6*FOG_AMOUNT;g.fillStyle=lg(g,0,HZ-16,0,HZ+26,[[0,c0],[.45,c],[1,c0]]);g.fillRect(0,HZ-16,W,42);g.globalAlpha=1}
 const T=(s,x,y,c,al)=>{g.fillStyle=c;g.textAlign=al||'left';g.fillText(s,x,y)};
@@ -227,15 +284,16 @@ function render(s,bikeFor){
  let x=W/2,dx=0;
  for(let y=H-1;y>HZ;y--){const p=(y-HZ)/(H-HZ),zr=Z0/p-Z0;dx+=curveAt(pos+zr)*.004;x+=dx;CX[y]=x-px*RH*p}
  CX[HZ]=CX[HZ+1];CX[H]=2*CX[H-1]-CX[H-2];CX[H+1]=2*CX[H]-CX[H-1];
- drawGround(pos);drawCityFront(pos);drawHaze();
+ drawGround(pos);if(s.runMode==='tour'&&s.routeLength>0)drawFinishLine(pos,s.routeLength);drawCityFront(pos);drawHaze();
  // everything standing on the road, far to near
  const L=[];
  for(let i=Math.floor(pos/36);i<=Math.floor((pos+600)/36);i++){const hh=Math.imul(i,2654435761)>>>0;if((hh>>>6)%4===0||cityAt(i*36))continue;
   L.push({z:i*36,k:'s',ty:(hh>>>1)%3,off:((hh&1)?1:-1)*(1.3+((hh>>>3)%5)*.22)})}
  for(const c of cars)if(c.z-pos<600)L.push({z:c.z,k:'c',ty:c.ty,off:c.lane,sg:c.st?c.dir:0,car:c});
- for(let i=Math.floor(pos/24);i<=Math.floor((pos+420)/24);i++)if(!cityAt(i*24))L.push({z:i*24,k:'d',off:-1.2},{z:i*24,k:'d',off:1.2});
+ //for(let i=Math.floor(pos/24);i<=Math.floor((pos+420)/24);i++)if(!cityAt(i*24))L.push({z:i*24,k:'d',off:-1.2},{z:i*24,k:'d',off:1.2});
  for(let bi=Math.floor((pos-12)/CITY.BL);bi<=Math.floor((pos+CITY.FAR)/CITY.BL);bi++)if(cityAt(bi*CITY.BL+CITY.BL/2)){
   L.push({z:(bi+1)*CITY.BL,k:'b',bi,side:0},{z:(bi+1)*CITY.BL,k:'b',bi,side:1},{z:bi*CITY.BL+22,k:'l',off:(bi&1)?-1.14:1.14})}   // a building sorts by its far end
+ if(s.runMode==='tour'&&s.routeLength>0)L.push({z:s.routeLength,k:'finish'});
  L.push({z:pos+PZ,k:'p'});L.sort((a,b)=>b.z-a.z);
  const bl=Math.floor(blink*5)%2;
  for(const o of L){const zr=o.z-pos;if(zr<-8)continue;
@@ -251,6 +309,7 @@ function render(s,bikeFor){
    g.globalAlpha=al;g.fillStyle=css(shade([226,226,216]));g.fillRect(x-pw/2,y-h,pw,h);g.fillStyle=css(shade([205,72,52]));g.fillRect(x-pw/2,y-h,pw,h*.3);
    if(DK>.1){g.globalCompositeOperation='lighter';g.globalAlpha=al*DK*.8;g.fillStyle='rgb(255,140,70)';g.fillRect(x-pw*1.2,y-h-pw*.3,pw*2.4,h*.3+pw*.6);g.globalCompositeOperation='source-over'}
    g.globalAlpha=1}
+  else if(o.k==='finish')drawFinishGantry(zr);
   else if(o.k==='b')drawBuilding(o.bi,o.side,pos);
   else if(o.k==='l'){const w=RH*p,x=CX[yi]+o.off*w,hh=w*1.5,pw=Math.max(.6,w*.025),sg=o.off>0?-1:1,al=Math.max(0,1-zr/600),hx=x+sg*w*.2;
    g.globalAlpha=al;g.fillStyle=css(shade([70,74,78]));g.fillRect(x-pw/2,y-hh,pw,hh);g.fillRect(Math.min(x,hx),y-hh,Math.abs(hx-x),pw);

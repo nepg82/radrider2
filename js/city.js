@@ -5,8 +5,9 @@ let tour=null;                                   // tour mode will set this to t
 export const setTourCity=v=>{tour=v};
 export function cityAt(z){if(tour!==null)return tour;const i=Math.floor(z/CITY.ZONE);return i>0&&((hz(i)>>>13)&1)===1}
 // building height in floors: blends toward the average between Z1 and Z2
+// Building height in floors: determined permanently by building ID and side.
 export function bFl(bi,side,zr){
- const F=CITY.FMIN+(hz(bi*2+side)>>>11)%(CITY.FMAX-CITY.FMIN+1),t=Math.max(0,Math.min(1,(zr-CITY.Z1)/(CITY.Z2-CITY.Z1)));
- return F+((CITY.FMIN+CITY.FMAX)/2-F)*t*t*(3-2*t)}
+ return CITY.FMIN+(hz(bi*2+side)>>>11)%(CITY.FMAX-CITY.FMIN+1);
+}
 // alpha of a lit window: each window has its own switch-on moment during dusk (k = stable window id, fd = 1 near .. 0 far, dk = darkness 0..1)
 export function litAlpha(k,fd,dk){const r=(hz(k)>>>8)/16777216;if(r>=CITY.LIT*fd)return 0;return Math.max(0,Math.min(1,(dk-r/CITY.LIT*.9)*6))*(.35+.65*fd)}

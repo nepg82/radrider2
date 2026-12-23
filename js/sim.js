@@ -31,6 +31,9 @@ try{const d0=localStorage.getItem('rr2-diff');if(d0!==null)diff=Math.min(3,Math.
 rd=diff;
 let readInput=()=>({l:false,r:false,b:false,a:false,both:false});
 export const setInputSource=f=>{readInput=f};
+// Sideways reach of the player's vehicle for collisions, in road half-widths. Set per vehicle from sprites.json.
+let hit=.4;
+export const setHitWidth=v=>{hit=v||.4};
 export const setTimeMode=m=>{tm=m};   // 0 day, 1 night, 2 cycle
 function finishRoute(){
  tourTime+=rt;overT=0;restored=false;const D=DIFF[rd];
@@ -86,7 +89,7 @@ function update(dt){
  }
  if(rgod||rd<2){ // cruise follow: Easy/Normal always, any difficulty in the egg mode. Double-tap gas (A / Up / W) toggles it; brake, lane change, off-road or a crash cancels it
   const pz=pos+PZ;let ld=null;
-  for(const k of cars)if(k.z>pz&&Math.abs(k.lane-px)<.5&&(!ld||k.z<ld.z))ld=k;
+  for(const k of cars)if(k.z>pz&&Math.abs(k.lane-px)<Math.max(.5,hit)&&(!ld||k.z<ld.z))ld=k;
   tapT+=dt;let dbl=false;
   if(inp.a&&!ap){dbl=tapT<CRZ.TAP;tapT=dbl?9:0}
   ap=inp.a;
@@ -139,7 +142,7 @@ function update(dt){
 
  cars=cars.filter(k=>k.z>pos-30);
  if(inv<=0)for(const k of cars){
-  if(Math.abs(k.z-pos-PZ)<3&&Math.abs(k.lane-px)<.4){
+  if(Math.abs(k.z-pos-PZ)<3&&Math.abs(k.lane-px)<hit){
    if(!rgod)lives--;crashes++;inv=1.6;speed=20;fol=false;
    if(lives<=0){state='over';overT=0;if(!R&&!rgod&&sc>his[rd]){his[rd]=sc;save('rr2-hi'+rd,sc)}}
    break}}

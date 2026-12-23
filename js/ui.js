@@ -39,6 +39,7 @@ export function createUI(env){
    if(blink)T('- TAP TO START -',W/2,129,COL.amber,'center',7.5);
    btn(48,154,64,16,'MENU',A.openMenu);
    const V=veh.current();if(V?.set?.off){rr(50,176,60,48,4,'rgba(8,12,24,.7)',COL.line);const im=V.set.off,k=RH*PP*.62/96*1.05;g.save();g.translate(W/2,211);if(V.lean)g.rotate(Math.sin(s.blink*1.6)*.25);g.drawImage(im,-im.ax*k,-im.ay*k,im.w*k,im.h*k);g.restore();T(V.name,W/2,219,COL.ink,'center',6)}
+   if(veh.canFlip())btns.push({x:50,y:176,w:60,h:48,fn:A.cont,hold:veh.flip,ht:1});   // tap starts as usual, long press swaps
    if(veh.ids.length>1){btn(22,187,24,18,'<',()=>veh.cycle(-1));btn(114,187,24,18,'>',()=>veh.cycle(1))}
   }else if(st==='over'){
    panel(14,62,W-28,82);TS(s.runMode==='tour'?'TOUR OVER':'GAME OVER',W/2,76,COL.amber,'center',12,true);

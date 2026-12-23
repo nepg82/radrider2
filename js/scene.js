@@ -64,7 +64,7 @@ function draw(st,bikeFor){
  O.push({s:SP.truck,o:.5,y:304,m:1},{s:SP.c2,o:-.5,y:262,m:1},{s:SP.c1,o:-.5,y:388,m:1},{s:bikeFor(br,night),o:.45,y:238,m:1},{s:SP.c1,o:.52,y:218,m:1});
  O.sort((a,b)=>a.y-b.y);
  for(const q of O){const sc=K*q.m*(q.y-HZN)/350;put(q.s,180+q.o*hw(q.y),q.y,sc,F*Math.max(0,Math.min(1,1-sc/q.m/1.15)),0,br)}
- put(bikeFor(br,night),180+lean*20,528,K*(528-HZN)/350,0,lean,br);
+ put(bikeFor(br,night),180+lean*20,528,K*(528-HZN)/350,0,bikeFor(br,night).lean===false?0:lean,br);
  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';
  if(st.dither)dither(g,cv,S,st.bits)}
 

@@ -300,7 +300,7 @@ function render(s,bikeFor){
   const p=Z0/(zr+Z0),y=HZ+p*(H-HZ),yi=Math.min(H-1,Math.max(HZ+1,Math.round(y))),fa=FOG_AMOUNT*Math.min(.85,Math.max(0,(zr-60)/520)*.85);
   if(o.k==='p'){if(state!=='over'&&!(inv>0&&Math.floor(inv*10)%2)){const sx=W/2+lean*9,bike=bikeFor(braking,DK>.35);
     if(DK>.05)beam((sx-CX[PY])/(RH*PP),PZ,bike.hl);
-    put(bike,Math.round(sx),PY,RH*PP*.62/96,0,lean,braking)}}
+    put(bike,Math.round(sx),PY,RH*PP*.62/96,0,bike.lean?lean:0,braking)}}
   else if(o.k==='c'){let v=VAR.get(o.car);if(v===undefined){v=Math.random();VAR.set(o.car,v)}const pool=o.ty===2?TRUCKS:CARS,set=pool[Math.floor(v*pool.length)],sp=DK>.35?set.tail:set.off,w=RH*p*.62,cx=CX[yi]+o.off*RH*p;
    if(DK>.05)beam(o.off,zr,sp.hl);
    put(sp,cx,Math.round(y),w/96,fa,0,false);

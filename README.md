@@ -10,14 +10,14 @@ There is no build step. The browser loads the files in `js/` directly.
 
 ## Pages
 - `index.html`: the game.
-- `lab.html`: the sprite lab. Use "Load sprites" there to test an edited `sport-sprite.png` or `chopper-sprite.png` without touching code.
+- `lab.html`: the sprite lab. Use "Load sprites" there to test an edited `sport.png` or `miata.png` without touching code.
 
 ## Controls
 - **Touch:** left half of the screen steers left, right half steers right, both halves together brake.
 - **Keyboard:** arrow keys or WASD. Down/S brakes. Enter or Space starts.
 
 ## URL options (for testing)
-- `?bike=chopper`: choose the bike (once `sprites/chopper-sprite.png` exists)
+- `?bike=chopper`: choose the bike (`sport`, `chopper`, `crx`, `miata`)
 - `?time=day|night|cycle`: force day or night; `cycle` is the default (about 70s of day, then dusk, night, dawn)
 - `?dither=4`: color-depth + dither pass, in bits per channel (slower on phones)
 
@@ -52,8 +52,10 @@ Add any number of car and truck PNGs (same 400x400 rules as the bikes) and list 
 ## Sprite rules
 - One PNG per vehicle on a fixed 400x400 canvas, background transparent or flat magenta (#FF00FF).
 - The tire contact point sits at (200, 388). Keep the subject inside the box.
-- Strongly red pixels become lights (dim when off, normal tail light, brighter when braking), so keep red out of the artwork elsewhere.
-- Name files `<id>-sprite.png` and list them in `sprites/sprites.json`.
+- Pure red (#FF0000) pixels become lights (dim when off, as drawn for tail lights, brighter when braking). Other reds are ordinary artwork. The eight largest red areas get a glow.
+- Secret vehicles: `"hidden": true` keeps one out of the chooser, and `"secret": "<id>"` on another lets a one-second press on its title-screen sprite swap to it (and back). CRX hides behind the Miata.
+- Player vehicle options: `"lean": false` stops tilting when steering; `"hit"` is the collision reach (default 0.4, cars use 0.55).
+- Name files `<id>.png` and list them in `sprites/sprites.json`.
 
 ## Deploying changes
 The service worker caches the app. `sw.js` imports `version.js` and uses `self.BUILD` in its cache name; advance that build identifier on each deploy so installed copies pick up the new files.
